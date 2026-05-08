@@ -12,8 +12,6 @@ import (
 
 // addTaskHandler принимает JSON-задачу, проверяет её и сохраняет в базе данных.
 func addTaskHandler(w http.ResponseWriter, r *http.Request) {
-	defer r.Body.Close()
-
 	var task db.Task
 	if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{

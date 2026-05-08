@@ -52,6 +52,11 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 }
 
 func nextDateHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeText(w, http.StatusMethodNotAllowed, "method not supported")
+		return
+	}
+
 	now := time.Now()
 	nowValue := r.FormValue("now")
 	if nowValue != "" {

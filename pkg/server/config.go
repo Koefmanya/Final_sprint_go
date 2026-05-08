@@ -3,11 +3,27 @@ package server
 import "os"
 
 const defaultPort = "7540"
+const defaultDBFile = "scheduler.db"
 
-func port() string {
-	// Если порт передан через окружение, используем его вместо значения по умолчанию.
-	if envPort := os.Getenv("TODO_PORT"); envPort != "" {
-		return envPort
+type Config struct {
+	Port     string
+	DBFile   string
+	Password string
+}
+
+func LoadConfig() Config {
+	cfg := Config{
+		Port:   defaultPort,
+		DBFile: defaultDBFile,
 	}
-	return defaultPort
+
+	if envPort := os.Getenv("TODO_PORT"); envPort != "" {
+		cfg.Port = envPort
+	}
+	if envDBFile := os.Getenv("TODO_DBFILE"); envDBFile != "" {
+		cfg.DBFile = envDBFile
+	}
+	cfg.Password = os.Getenv("TODO_PASSWORD")
+
+	return cfg
 }

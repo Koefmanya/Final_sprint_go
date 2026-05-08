@@ -8,13 +8,18 @@ import (
 )
 
 func main() {
-	// При старте приложения открываем БД и при первом запуске создаём схему.
-	if err := db.Init("scheduler.db"); err != nil {
+	cfg := server.LoadConfig()
+
+	if err := db.Init(cfg.DBFile); err != nil {
 		log.Fatal(err)
 	}
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Printf("close db: %v", err)
+		}
+	}()
 
-	// После успешной инициализации БД запускаем HTTP-сервер.
-	if err := server.Run(); err != nil {
+	if err := server.Run(cfg); err != nil {
 		log.Fatal(err)
 	}
 }

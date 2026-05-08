@@ -7,7 +7,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
-	"os"
 	"strings"
 	"time"
 )
@@ -26,14 +25,13 @@ type tokenPayload struct {
 // auth пропускает запрос только при валидной cookie token, если включён TODO_PASSWORD.
 func auth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		password := os.Getenv("TODO_PASSWORD")
-		if password == "" {
+		if authPassword == "" {
 			next(w, r)
 			return
 		}
 
 		cookie, err := r.Cookie("token")
-		if err != nil || !validateToken(cookie.Value, password) {
+		if err != nil || !validateToken(cookie.Value, authPassword) {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{
 				"error": "authentication required",
 			})
@@ -53,15 +51,12 @@ func signInHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	password := os.Getenv("TODO_PASSWORD")
-	if password == "" {
+	if authPassword == "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{
 			"error": "аутентификация отключена",
 		})
 		return
 	}
-
-	defer r.Body.Close()
 
 	var req signInRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -71,14 +66,14 @@ func signInHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.Password != password {
+	if req.Password != authPassword {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{
 			"error": "неверный пароль",
 		})
 		return
 	}
 
-	token, err := makeToken(password)
+	token, err := makeToken(authPassword)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{
 			"error": err.Error(),

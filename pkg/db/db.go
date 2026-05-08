@@ -24,31 +24,22 @@ CREATE INDEX IF NOT EXISTS idx_scheduler_date ON scheduler(date);
 var DB *sql.DB
 
 func Init(dbFile string) error {
-	// Разрешаем переопределить путь к файлу БД через переменную окружения.
-	if envFile := os.Getenv("TODO_DBFILE"); envFile != "" {
-		dbFile = envFile
-	}
-
 	_, err := os.Stat(dbFile)
-	// Если файла ещё нет, после открытия БД нужно создать таблицу и индекс.
 	install := err != nil
 	if err != nil && !os.IsNotExist(err) {
 		return err
 	}
 
-	// Открываем SQLite-базу по выбранному пути.
 	database, err := sql.Open("sqlite", dbFile)
 	if err != nil {
 		return err
 	}
 
-	// Проверяем, что соединение действительно установлено.
 	if err := database.Ping(); err != nil {
 		_ = database.Close()
 		return err
 	}
 
-	// При первом запуске накатываем начальную схему базы данных.
 	if install {
 		if _, err := database.Exec(schema); err != nil {
 			_ = database.Close()
@@ -58,4 +49,14 @@ func Init(dbFile string) error {
 
 	DB = database
 	return nil
+}
+
+func Close() error {
+	if DB == nil {
+		return nil
+	}
+
+	err := DB.Close()
+	DB = nil
+	return err
 }

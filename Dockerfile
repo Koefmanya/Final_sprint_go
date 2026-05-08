@@ -22,6 +22,4 @@ ENV TODO_PORT=7540
 ENV TODO_DBFILE=/data/scheduler.db
 ENV TODO_PASSWORD=
 
-EXPOSE 7540
-
 CMD ["/app/scheduler"]

@@ -31,8 +31,6 @@ func getTaskHandler(w http.ResponseWriter, r *http.Request) {
 
 // editTaskHandler обновляет существующую задачу на основе JSON из запроса.
 func editTaskHandler(w http.ResponseWriter, r *http.Request) {
-	defer r.Body.Close()
-
 	var task db.Task
 	if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{
