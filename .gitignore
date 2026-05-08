@@ -1,0 +1,5 @@
+.gocache/
+.gomodcache/
+scheduler.db
+scheduler
+*.exe

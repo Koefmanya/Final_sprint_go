@@ -1,0 +1,7 @@
+.git
+.github
+.gocache
+.gomodcache
+tests
+scheduler.db
+README.md
